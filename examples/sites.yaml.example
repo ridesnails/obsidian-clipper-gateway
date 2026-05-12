@@ -1,0 +1,47 @@
+defaults:
+  needs_login: false
+  image_storage: tg-imgbed     # tg-imgbed | r2-private
+  publish_telegraph: true
+  notify_telegram: true
+  llm_provider: anthropic      # anthropic | openai | gemini | ollama
+  fns_folder: Clippings
+  scroll_to_bottom: false
+  wait_until: load             # load | domcontentloaded | networkidle
+  delay_ms: 1000
+  remove_scripts: true
+  max_image_width: 1600
+
+sites:
+  zsxq.com:
+    needs_login: true
+    cookie_domains: [".zsxq.com"]
+    needs_localstorage: true
+    image_storage: r2-private
+    publish_telegraph: false
+    fns_folder: Clippings/星球
+    scroll_to_bottom: true
+    delay_ms: 3000
+    tags_prepend: [私有, 知识星球]
+
+  okjike.com:
+    needs_login: true
+    cookie_domains: [".okjike.com", "api.ruguoapp.com"]
+    needs_localstorage: true
+    publish_telegraph: false
+    fns_folder: Clippings/即刻
+
+  v2ex.com:
+    wait_until: networkidle
+    fns_folder: Clippings/V2EX
+
+  news.ycombinator.com:
+    fns_folder: Clippings/HN
+    tags_prepend: [HN]
+
+  medium.com:
+    headless: false
+    delay_ms: 5000
+
+  github.com:
+    llm_provider: ollama
+    publish_telegraph: false
