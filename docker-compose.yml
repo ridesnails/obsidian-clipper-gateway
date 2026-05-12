@@ -46,6 +46,19 @@ services:
       - edge
 
   # ============================================================
+  # redis —— v2 队列 + 缓存
+  # ============================================================
+  redis:
+    image: redis:7-alpine
+    container_name: clipper-redis
+    restart: unless-stopped
+    command: redis-server --save 60 1 --appendonly yes
+    volumes:
+      - ./data/redis:/data
+    networks:
+      - internal
+
+  # ============================================================
   # web_clipper —— 剪藏入口 + Local REST API 兼容层
   # ============================================================
   web_clipper:
@@ -58,6 +71,11 @@ services:
       - HOST=0.0.0.0
       - PORT=8000
       - FNS_HOST=${FNS_HOST}
+    depends_on:
+      - redis
+    volumes:
+      - ./sites.yaml:/app/sites.yaml:ro
+      - ./data/app:/data
     networks:
       - edge
       - internal
@@ -65,12 +83,32 @@ services:
       - traefik.enable=true
       - traefik.docker.network=clipper-edge
       # /api/* —— userscript 与浏览器扩展共用入口
-      - traefik.http.routers.clipper.rule=Host(`${DOMAIN}`) && PathPrefix(`/api`)
+      # /webhook/* —— Telegram/RSS 等外部 webhook 入口
+      - traefik.http.routers.clipper.rule=Host(`${DOMAIN}`) && (PathPrefix(`/api`) || PathPrefix(`/webhook`))
       - traefik.http.routers.clipper.entrypoints=websecure
       - traefik.http.routers.clipper.tls.certresolver=le
       - traefik.http.routers.clipper.middlewares=clipper-strip
       - traefik.http.middlewares.clipper-strip.stripprefix.prefixes=/api
       - traefik.http.services.clipper.loadbalancer.server.port=8000
+
+  # ============================================================
+  # worker —— Redis Streams consumer / v2 pipeline
+  # ============================================================
+  worker:
+    build: ./app
+    image: ghcr.io/yefeng8771/obsidian-clipper-gateway:latest
+    container_name: clipper-worker
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      - redis
+      - fast-note-sync-service
+    volumes:
+      - ./sites.yaml:/app/sites.yaml:ro
+      - ./data/app:/data
+    networks:
+      - internal
+    command: python -m worker.runner
 
   # ============================================================
   # fast-note-sync-service —— vault 后端

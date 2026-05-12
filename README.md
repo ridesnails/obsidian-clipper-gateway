@@ -171,9 +171,20 @@ obsidian-clipper-gateway/
 │   ├── browser-extension.md
 │   ├── obsidian-plugin.md
 │   ├── dataview-recipes.md
-│   └── troubleshooting.md
+│   ├── troubleshooting.md
+│   ├── v2-design.md
+│   ├── site-policy.md
+│   ├── cookiecloud-setup.md
+│   ├── telegram-bot.md
+│   ├── llm-config.md
+│   ├── api-reference.md
+│   ├── database.md
+│   ├── operations.md
+│   └── development.md
 ├── examples/
-│   └── dataview-clippings-index.md
+│   ├── dataview-clippings-index.md
+│   ├── sites.yaml.example
+│   └── ios-shortcut.md
 └── .github/
     └── ISSUE_TEMPLATE/
         └── upstream-license-notice.md
@@ -195,12 +206,26 @@ obsidian-clipper-gateway/
 
 ## 文档索引
 
+### v1 / 当前实现
+
 - [架构](docs/architecture.md) —— 数据流 / 时序 / 关键决策
 - [部署](docs/deploy.md) —— VPS 从零到跑通的完整流程
 - [浏览器扩展接入](docs/browser-extension.md) —— SingleFile-based 扩展
 - [本机 Obsidian 配置](docs/obsidian-plugin.md) —— fast-note-sync plugin
 - [Dataview 食谱](docs/dataview-recipes.md) —— 替代 Notion 视图
 - [疑难排查](docs/troubleshooting.md)
+
+### v2 设计与实施文档
+
+- [v2 完整实现文档](docs/v2-design.md) —— 从被动接收 SingleFile HTML 升级为 AI 增强的多入口知识中枢
+- [站点策略](docs/site-policy.md) —— `sites.yaml` 字段、匹配顺序与安全约定
+- [CookieCloud 集成](docs/cookiecloud-setup.md) —— 服务端登录态抓取与排障
+- [Telegram Bot](docs/telegram-bot.md) —— 移动端入口、Webhook、通知与图床约定
+- [LLM 配置](docs/llm-config.md) —— provider 抽象、Prompt 输出结构与成本控制
+- [API Reference v2](docs/api-reference.md) —— `/api/clip`、webhook、MCP 与管理接口
+- [数据库 Schema](docs/database.md) —— 任务、文章、图片与 stage 日志表
+- [运维与可观测](docs/operations.md) —— 监控、备份与故障应急
+- [开发与发布流程](docs/development.md) —— 技术栈、测试策略与 v1 → v2 迁移
 
 ---
 

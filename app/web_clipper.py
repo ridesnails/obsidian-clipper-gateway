@@ -134,8 +134,8 @@ def parse_filename(filename):
 class WebClipperHandler:
     def __init__(self, config):
         self.config = config
-        self.github_client = Github(config['github_token'])
-        self.telegram_bot = telegram.Bot(token=config['telegram_token'])
+        self.github_client = Github(config['github_token']) if config.get('github_token') else None
+        self.telegram_bot = telegram.Bot(token=config['telegram_token']) if config.get('telegram_token') else None
         
         # 配置 OpenAI
         openai.api_key = config['openai_api_key']
@@ -431,6 +431,8 @@ class WebClipperHandler:
 
     async def send_telegram_notification(self, message):
         """发送 Telegram 通知"""
+        if not self.telegram_bot or not self.config.get('telegram_chat_id'):
+            return
         await self.telegram_bot.send_message(
             chat_id=self.config['telegram_chat_id'],
             text=message
